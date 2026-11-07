@@ -1,0 +1,34 @@
+# XcodeGen spec. Generates Primordial.xcodeproj (run `xcodegen generate`).
+# The GitHub Actions workflow does this for you on a cloud Mac.
+name: Primordial
+options:
+  bundleIdPrefix: com.kroy3          # change if you prefer another prefix
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"      # iPhone + iPad
+    GENERATE_INFOPLIST_FILE: NO
+    INFOPLIST_FILE: Primordial/Info.plist
+    PRODUCT_BUNDLE_IDENTIFIER: com.kroy3.primordial
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Primordial:
+    type: application
+    platform: iOS
+    scheme: {}                     # shared scheme so the cloud build can find it
+    sources:
+      - path: Primordial
+        excludes:
+          - "Web/**"
+      - path: Primordial/Web
+        type: folder              # copied as a folder so index.html can find its files
+        buildPhase: resources
