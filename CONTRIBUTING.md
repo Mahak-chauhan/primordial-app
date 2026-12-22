@@ -7,7 +7,7 @@ Thanks for helping. Small changes are welcome without asking first. For a new er
 1. Fork the repository and create a branch.
 2. Run `python3 -m http.server 8000 -d Primordial/Web` and open <http://localhost:8000>.
 3. Edit a file and reload the page. There is no build step. If an old version keeps appearing, turn on "Disable cache" and "Bypass for network" (Application > Service workers) in the browser's developer tools.
-4. Run `npm test`. It needs Node 22 and no packages.
+4. Run `npm test`. It needs Node 22 and no packages. Then run `npm run format`.
 5. Open a pull request. The same tests run there.
 
 Settings > **Open every era** in the game lets you jump to the part you are changing.
@@ -35,7 +35,7 @@ All paths are inside `Primordial/Web/`.
 - **No network requests, trackers or CDNs.** The game must work offline.
 - **Keep `engine.js` and `agent.js` free of screen code**, and don't use `Math.random` in them. The same seed must give the same game.
 - **Keep saved games working.** Players' progress is stored under `primordial.v2`.
-- **Don't reformat lines you aren't changing.** The code is dense, and small diffs are much easier to review.
+- **Keep the formatting consistent.** Run `npm run format` before you commit. It downloads Prettier the first time. The settings are in `.prettierrc`.
 - **AI tools are fine**, but you are responsible for what you submit. Test it, and check every scientific claim against its source.
 
 ## Licensing
