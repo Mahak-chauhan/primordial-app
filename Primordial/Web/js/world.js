@@ -9,7 +9,7 @@ const W=(function(){
 'use strict';
 const {CH,meterLevel}=ENG;
 let S=null, renderer, scene, camera, sky, envGroup, actorGroup, fxGroup, envUpdate=()=>{}, envStep=()=>{};
-let sprites=new Map(), neighbors=[], predator=null, fx=[], shake=0, HFOV=50, eraToken=0, sheltered=0, calm=false, lvlNow=0, titleMode=false, onPick=null;
+let sprites=new Map(), neighbors=[], predator=null, fx=[], shake=0, HFOV=50, eraToken=0, sheltered=0, calm=false, lvlNow=0, titleMode=false, labMode=false, labRig=null, onPick=null;
 const CAM={yaw:0,pitch:0,tYaw:0,tPitch:0,zoom:1,tZoom:1,drag:null,base:V3(0,5,17),target:V3(0,3.6,0)};
 const HUE_ME=186/360, HUE_NB=28/360;
 let BOUNDS={x:[-6.6,6.6],y:[1,6.6],z:[-2.5,2.5]};
@@ -122,6 +122,8 @@ function resize(){
   const vf=aspect<1.15?2*Math.atan(Math.tan(HFOV*Math.PI/360)/aspect)*180/Math.PI:44;
   // shift and widen the picture so the action sits between the top and bottom panels
   const topH=titleMode?h*.3:$('top').offsetHeight, side=$('bottom').offsetTop<=0&&!titleMode, botH=titleMode?h*.3:side?0:$('bottom').offsetHeight;
+  // in the lab the card sits low (or to the right on wide screens) and the phage gets the rest
+  if(labMode){ const wide=w>h; camera.fov=wide?40:Math.min(70,2*Math.atan(Math.tan(14*Math.PI/180)*h/(h*.3))*180/Math.PI); camera.setViewOffset(w,h,wide?Math.round(w*.22):0,wide?0:Math.round(h*.335),w,h); camera.updateProjectionMatrix(); return; }
   const fit=2*Math.atan(7.6/2/CAM.base.distanceTo(CAM.target)*h/Math.max(120,h-(side?0:topH)-botH))*180/Math.PI;
   // on sideways phones the panels sit on the right, so the action moves to the left side
   const sideFit=side?2*Math.atan(6.6/CAM.base.distanceTo(CAM.target)*h/(w*.45))*180/Math.PI:0;
@@ -294,8 +296,32 @@ function cloudAt(pos,col='#ffffff'){ const s=glow(new THREE.Color(col),.5,.5); s
 function meteor(){ const g=new THREE.Group(),r=new THREE.Mesh(new THREE.DodecahedronGeometry(.5,0),new THREE.MeshBasicMaterial({color:'#ffcf8a',fog:false,toneMapped:false})); g.add(r,glow(0xff8a2a,1,5)); const a=V3(12,15,-10),b=V3(-3,-.5,-6); addFx({obj:g,life:0,max:42,upd:o=>{ g.position.lerpVectors(a,b,o.life/o.max); cloudAt(g.position.clone(),'#ff9a4a'); if(o.life===o.max-1){ if(!calm) shake=1.4; for(let i=0;i<5;i++) cloudAt(b.clone().add(V3(rnd(-1,1),rnd(0,1),0)),'#ffd08a'); burstAt(b,'#ffb46a',22); } }}); }
 
 // ---------- era build / sync ----------
+// The scientist's model organism: a tailed phage standing on a bacterium.
+function makePhage(col='#8f6bff'){
+  const g=new THREE.Group(),shell=std(col,{roughness:.25,metalness:.15,flatShading:true,emissive:col,emissiveIntensity:.28,transparent:true,opacity:.82,fog:false}),dark=std('#d9ccff',{roughness:.35,emissive:'#6a4fd0',emissiveIntensity:.35,fog:false});
+  const head=new THREE.Mesh(new THREE.IcosahedronGeometry(.92,0),shell); head.scale.y=1.22; head.position.y=3.15; head.renderOrder=3; const dna=new THREE.Mesh(GEO.knot,new THREE.MeshBasicMaterial({color:'#ffcf5a',fog:false,toneMapped:false})); dna.scale.setScalar(1.35); dna.position.y=3.15;
+  const tail=new THREE.Group(); for(let i=0;i<9;i++){ const r=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.12,14),dark); r.position.y=.95+i*.14; tail.add(r); } const core=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.5,10),dark); core.position.y=1.5; const collar=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.08,16),dark); collar.position.y=2.2;
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(.42,.34,.16,6),dark); plate.position.y=.82; g.add(head,dna,tail,core,collar,plate);
+  const rod=(a,b,r)=>{ const d=b.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),dark); m.position.copy(a).addScaledVector(d,.5); m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize()); return m; };
+  for(let k=0;k<6;k++){ const a=k*Math.PI/3+.3,c=Math.cos(a),q=Math.sin(a),knee=V3(c*1.25,1.75,q*1.25); g.add(rod(V3(c*.35,.85,q*.35),knee,.05),rod(knee,V3(c*1.75,.05,q*1.75),.045)); }
+  g.userData={head,dna,tail}; return g;
+}
+function lab(){
+  S={ch:0,gen:0,cells:[],hosts:[]}; eraToken++; titleMode=true; labMode=true;
+  clearGroup(envGroup); clearGroup(actorGroup); clearGroup(fxGroup); fx=[]; sprites=new Map(); neighbors=[]; predator=null; fronds=[]; sheltered=0; lvlNow=0; shake=0;
+  CAM.tYaw=CAM.yaw=0; CAM.tPitch=CAM.pitch=0; CAM.zoom=1.25; CAM.tZoom=1;
+  setSky('#4a3f9c','#1c2358','#070b22',{rays:.12,rayCol:'#bda6ff',horizon:.45,tint:'#241a5a'}); scene.fog=new THREE.FogExp2('#141a44',.02);
+  addLights('#d9d0ff','#1a1440',.8,'#ffffff',.9,[4,10,8]); setCamera(V3(0,2.6,12.5),V3(0,1.75,0),40);
+  const host=new THREE.Mesh(GEO.sphere,jelly(.47,.6,{wob:.03,alpha:.85,l:.45})); host.scale.set(7.5,3,3.4); host.position.y=-2.95; envGroup.add(host);
+  const ph=makePhage(); envGroup.add(ph); const small=[]; for(let i=0;i<5;i++){ const q=makePhage(['#5db4ff','#ff8ec0','#59d99a'][i%3]); q.scale.setScalar(rnd(.16,.26)); q.position.set((i%2?1:-1)*rnd(3,6.5),rnd(1.5,5.5),rnd(-6,-2)); q.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3)); envGroup.add(q); small.push(q); }
+  const dust=particles(90,[-9,9,-1,8,-8,3],'#cfc4ff',.08,.5); labRig={ph,host,push:0};
+  envStep=(t)=>{ const u=ph.userData; labRig.push*=.95; const sq=1-.14*labRig.push; ph.scale.y=sq; ph.rotation.y+=.004; u.dna.rotation.y+=.02; u.dna.scale.setScalar(1.35*(1+.05*Math.sin(t*2))); ph.position.y=Math.sin(t*1.3)*.03; small.forEach((q,i)=>{ q.rotation.x+=.003; q.rotation.z+=.002; q.position.y+=Math.sin(t+i*2)*.003; }); drift(dust,.004,t); }; envUpdate=()=>{};
+  resize();
+}
+function labPulse(ok){ if(!labMode||!labRig) return; labRig.push=1; ringAt(V3(0,.2,.6),ok?'#ffcf5a':'#7f8fb8'); if(ok) burstAt(V3(0,3.2,.6),'#ffcf5a',16); }
+
 function buildEra(state,o={}){
-  S=state; eraToken++; titleMode=!!o.title; const key=CH[S.ch].key,c=CH[S.ch];
+  S=state; eraToken++; titleMode=!!o.title; labMode=false; labRig=null; const key=CH[S.ch].key,c=CH[S.ch];
   clearGroup(envGroup); clearGroup(actorGroup); clearGroup(fxGroup); fx=[]; sprites=new Map(); neighbors=[]; predator=null; fronds=[]; sheltered=0; lvlNow=0; shake=0;
   CAM.tYaw=CAM.yaw=0; CAM.tPitch=CAM.pitch=0; CAM.zoom=1.5; CAM.tZoom=1;
   BOUNDS={x:[-5,5],y:[1,6.8],z:[-2,2]};
@@ -386,7 +412,7 @@ function frame(now){
   // drop the resolution on devices that cannot keep up
   if(dt<100){ frames++; slow+=dt; if(frames>=90){ const avg=slow/frames; if(avg>27&&pr>.8){ pr=Math.max(.8,pr*.8); renderer.setPixelRatio(pr); resize(); } frames=0; slow=0; } }
 }
-const api={init,buildEra,sync,resize,start(){ requestAnimationFrame(frame); },calm(v){ calm=v; },
+const api={init,buildEra,lab,labPulse,sync,resize,start(){ requestAnimationFrame(frame); },calm(v){ calm=v; },
   webgl:(()=>{ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl')||c.getContext('experimental-webgl')); }catch(e){ return false; } })(),
   screenOf(id){ const sp=sprites.get(id); if(!sp) return null; const p=sp.obj.position.clone().project(camera); return {x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}; }};
 return api;

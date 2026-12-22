@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/engine.test.js
+      - run: node --test tests/engine.test.js tests/agent.test.js
 
   deploy:
     needs: test

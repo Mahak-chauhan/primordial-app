@@ -14,12 +14,12 @@ function smart(S){
     if(o.strike>.5&&can('shelter')&&S.gen+1<c.gens) return 'shelter';
     return 'grow';
   }
-  if(k>=3){ if(c.shareGene&&k<n*.5&&S.energy>=2&&o.strike<.3) return 'share'; return 'grow'; }
-  if(o.strike>.45&&k<3&&S.gen+1<c.gens&&can('shelter')) return 'shelter';
-  if(n<10) return 'grow';
-  if(c.shareGene&&o.share*n>o.luckyMut*n&&can('share')) return 'share';
-  if(can('mutate')&&n<30) return 'mutate';
-  return can('share')&&c.shareGene?'share':'grow';
+  // One healthy carrier is enough to stop gambling and spread it. Mend the colony if damage builds up.
+  const bad=S.cells.filter(x=>x.bad).length/n;
+  if(k>=1) return bad>.3&&!c.clump&&S.gen<c.gens-2&&can('share')?'share':'grow';
+  if(o.strike>.6&&S.gen+1<c.gens&&can('shelter')) return 'shelter';
+  if(S.gen<1||n<8) return 'grow';
+  const a=c.shareGene?'share':'mutate'; return can(a)?a:'grow';
 }
 // Looks ahead by playing each option out many times with fresh dice: an estimate of the skill ceiling.
 const clone=(S,seed)=>({...S,rng:makeRng(seed),cells:S.cells.map(x=>({...x,g:new Set(x.g),how:{...x.how}})),hosts:S.hosts.map(h=>({...h,g:new Set(h.g)})),hist:[...S.hist],stats:{...S.stats,acts:{...S.stats.acts}},eventSeen:[...S.eventSeen]});

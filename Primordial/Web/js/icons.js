@@ -4,6 +4,8 @@ function gearD(){ let d=''; const n=8; for(let i=0;i<n;i++){ const a0=i/n*2*Math
 function petalsD(){ let d=''; for(let k=0;k<5;k++){ const a=-Math.PI/2+k*2*Math.PI/5, cx=12+5.2*Math.cos(a), cy=12+5.2*Math.sin(a), r=4.4; d+=`M${(cx+r).toFixed(2)} ${cy.toFixed(2)}a${r} ${r} 0 1 0 ${-2*r} 0a${r} ${r} 0 1 0 ${2*r} 0Z`; } return d; }
 function virusD(){ let d='M16.5 12a4.5 4.5 0 1 0-9 0a4.5 4.5 0 1 0 9 0Z'; for(let k=0;k<8;k++){ const a=k*Math.PI/4; const x1=12+5*Math.cos(a),y1=12+5*Math.sin(a),x2=12+8.5*Math.cos(a),y2=12+8.5*Math.sin(a); d+=`M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`; } return d; }
 const ICONS={
+  phage:[{d:'M12 1.8l4.4 2.5v4.600L12 11.400 7.600 8.900V4.300z',f:1},{d:'M12 11v6M9.800 13.200h4.400M9.800 15.400h4.400M11 17l-4.600-2.600L4 21.500M13 17l4.600-2.600L20 21.500M11.300 17.500L9.500 21.500M12.700 17.500l1.800 4',w:1.500}],
+  flask:[{d:'M9.500 3h5M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3',w:2.100},{d:'M8 15h8l2 4H6z',f:1}],
   oxy:[{d:'M12 3a9 9 0 1 0 .01 0z',w:2.4},{d:'M12 7a5 5 0 1 0 .01 0z',f:1}],
   pump:[{d:'M4 12a8 5.5 0 1 0 16 0a8 5.5 0 1 0-16 0',w:2.2},{d:'M7 12c1-3 2-3 2.6 0s1.7 3 2.4 0 1.7-3 2.4 0 1.7 3 2.6 0',w:2}],
   glue:[{d:'M8 9m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M16 9m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 16m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0',f:1}],
@@ -59,4 +61,18 @@ function drawIcon(X,k,x,y,s,c){
   X.restore();
 }
 function geneBadge(g,s=22){ return `<span role=\"img\" aria-label=\"${ENG.GENES[g].name}\" style="display:inline-grid;place-items:center;width:${s}px;height:${s}px;border-radius:50%;background:${GCOL[g]};vertical-align:-0.3em">${iconSVG(g,s*.68,'#fff')}</span>`; }
-
+// Seven career emblems. Each has its own outline, so they can be told apart without color.
+function emblem(i,s=56,on=true){
+  const pal=[['#2f9e8a','#d8f5ee'],['#2f7fc4','#dcefff'],['#4a63d8','#e2e7ff'],['#7a4fd0','#ece2ff'],['#b0457f','#ffe3f0'],['#b8562a','#ffe9dc'],['#c98a10','#fff3cf']][i], [a,b]=on?pal:['#bdb7a6','#e6e1d3'], ink=on?'#fff':'#f7f4ea';
+  const poly=(n,r1,r2,o=-Math.PI/2)=>Array.from({length:n*(r2?2:1)},(_,k)=>{ const m=r2?2*n:n,r=r2&&k%2?r2:r1,q=o+k*2*Math.PI/m; return (32+r*Math.cos(q)).toFixed(1)+' '+(32+r*Math.sin(q)).toFixed(1); }).join('L');
+  const phage=(x,y,z,c)=>`<g transform="translate(${x-12*z} ${y-12*z}) scale(${z})">${ICONS.phage.map(p=>p.f?`<path d="${p.d}" fill="${c}"/>`:`<path d="${p.d}" fill="none" stroke="${c}" stroke-width="${p.w+.3}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`;
+  const star=(x,y,r)=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0-10L2.900-3.500 9.800-3 4.500 1.500 6.200 8.500 0 4.700-6.200 8.500-4.500 1.500-9.800-3-2.900-3.500z" fill="${on?'#ffd766':ink}"/>`;
+  const laurel=`<path d="M13 22c-3 11 1 22 11 28M51 22c3 11-1 22-11 28" fill="none" stroke="${ink}" stroke-width="2.200" stroke-linecap="round"/>${[[12,28,-20],[12.5,36,-45],[16,44,-65],[52,28,20],[51.5,36,45],[48,44,65]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="2.200" ry="4.500" transform="rotate(${r} ${x} ${y})" fill="${ink}"/>`).join('')}`;
+  let g='';
+  if(i<3){ g=`<circle cx="32" cy="32" r="29" fill="${a}"/><circle cx="32" cy="32" r="22.500" fill="${b}"/><circle cx="32" cy="32" r="22.500" fill="none" stroke="${ink}" stroke-width="2"/>`+[[[32,32]],[[25,28],[39,37]],[[32,22.500],[23,38],[41,38]]][i].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${a}"/><circle cx="${x}" cy="${y}" r="2.300" fill="${b}"/>`).join(''); }
+  if(i===3) g=`<path d="M${poly(6,30)}Z" fill="${a}" stroke="${b}" stroke-width="2.500" stroke-linejoin="round"/>${phage(32,32,1.55,ink)}`;
+  if(i===4) g=`<path d="M32 3l25 8v20c0 15-10 25-25 30C17 56 7 46 7 31V11z" fill="${a}" stroke="${b}" stroke-width="2.500"/>${phage(32,35,1.400,ink)}${star(32,13,5)}`;
+  if(i===5) g=`<path d="M32 3l25 8v20c0 15-10 25-25 30C17 56 7 46 7 31V11z" fill="${a}" stroke="${b}" stroke-width="2.500"/>${laurel}${phage(32,35,1.150,ink)}${star(26,13,4.500)}${star(38,13,4.500)}`;
+  if(i===6) g=`<path d="M${poly(16,31,26)}Z" fill="${a}"/><circle cx="32" cy="32" r="23.500" fill="${on?'#7d4f00':a}" stroke="${b}" stroke-width="2"/>${phage(32,35,1.300,on?'#ffe9a6':ink)}${star(32,14,6)}${star(15,24,3.500)}${star(49,24,3.500)}`;
+  return `<svg class="emblem" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 64 64">${g}</svg>`;
+}
