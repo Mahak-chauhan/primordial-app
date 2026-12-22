@@ -1,6 +1,39 @@
-# Primordial: iOS app package
+# Primordial: Evolution Story
 
-Everything needed to put **Primordial: Evolution Story** on the App Store, built without a Mac.
+A turn-based 3D evolution game. Guide one family of cells through eight eras, from the first ocean to antibiotics today. It runs in any modern browser and is also packaged as an iPhone and iPad app.
+
+- **Four actions, real trade-offs.** Grow, Share, Mutate and Shelter, paid for with energy. The buttons show the true odds.
+- **Surprise events and branching traits**, so no two stories play the same.
+- **Live synth score.** Each era has its own scale, tempo and instruments, and the music follows the danger. There are no audio files.
+- **Field guide** with the science, a glossary, what the game simplifies, and sources.
+- **Daily challenge**, trophies, three difficulty levels and saved progress. No accounts, ads or tracking.
+
+## Play it on the web
+
+`.github/workflows/pages.yml` tests the game and publishes it to `https://kroy3.github.io/primordial-app/` on every push to `main`. One-time setup:
+
+1. GitHub Pages needs a **public** repository on a free GitHub plan: Settings > General > Danger Zone > Change visibility.
+2. Settings > Pages > Source > **GitHub Actions**.
+3. Actions > "Publish web game" > Run workflow (or push to `main`).
+
+## Work on it
+
+There is no build step. Run `python3 -m http.server -d Primordial/Web` and open <http://localhost:8000>.
+
+| File in `Primordial/Web/` | What it does |
+|---|---|
+| `js/engine.js` | the rules: eras, odds, traits, events, scoring. No graphics, fully repeatable from a seed |
+| `js/content.js` | all story and field-guide text |
+| `js/world.js` | the 3D scenes |
+| `js/audio.js` | music and sound effects |
+| `js/ui.js` | screens, saving and game flow |
+| `sw.js`, `manifest.webmanifest` | offline play and home-screen install (web only). If you add a file, list it in `sw.js` |
+
+`node --test tests/engine.test.js` checks the rules. `node tests/bots.js soup` plays one era with automated players and prints win rates; use it after changing any number in `engine.js`.
+
+# iOS app package
+
+Everything needed to put the game on the App Store, built without a Mac.
 
 ```
 Primordial/                  the iPhone/iPad app
@@ -32,7 +65,7 @@ CREDITS.md                   licenses for three.js and the fonts, book citation
 
 ## Step 2: Host the Privacy and Support pages
 
-Repository > Settings > Pages > "Deploy from a branch" > branch `main`, folder `/docs` > Save. After a minute your pages are live at:
+Follow "Play it on the web" above. The same workflow publishes these pages next to the game:
 
 - `https://YOUR-GITHUB-NAME.github.io/primordial-app/privacy.html`
 - `https://YOUR-GITHUB-NAME.github.io/primordial-app/support.html`
@@ -74,7 +107,7 @@ The first run is also the first time the Swift code is compiled, because it coul
 3. Open the invite on your phone and install Primordial.
 
 Before submitting, check that:
-- it plays smoothly through all 5 eras
+- it plays smoothly through all 8 eras, with sound
 - it works in airplane mode
 - the haptics fire when you win a gene and when cells die.
 
@@ -98,4 +131,4 @@ If they still refuse, the next steps are to add more native features (Game Cente
 
 ## Updating the game later
 
-Replace `Primordial/Web/index.html` with the new version and run the workflow again. The build number goes up automatically. To release a new version to the store, raise `MARKETING_VERSION` in `project.yml`, for example to `1.0.1`.
+Change the files in `Primordial/Web/` and run the workflow again. The build number goes up automatically. To release a new version to the store, raise `MARKETING_VERSION` in `project.yml`, for example to `1.0.1`.

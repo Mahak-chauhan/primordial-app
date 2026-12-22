@@ -1,0 +1,51 @@
+name: Publish web game
+
+# Puts the game at https://<owner>.github.io/<repo>/ with the privacy and support pages beside it.
+# One-time setup: Settings > Pages > Source > "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths: ["Primordial/Web/**", "docs/**", "tests/**", ".github/workflows/pages.yml"]
+  pull_request:
+    paths: ["Primordial/Web/**", "docs/**", "tests/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/engine.test.js
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the site
+        run: |
+          mkdir site
+          cp -r Primordial/Web/. site/
+          cp docs/*.html site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
