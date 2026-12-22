@@ -1,0 +1,7 @@
+# Only the hand-written JavaScript and CSS are formatted.
+*
+!*/
+!Primordial/Web/js/*.js
+!Primordial/Web/sw.js
+!Primordial/Web/style.css
+!tests/*.js
