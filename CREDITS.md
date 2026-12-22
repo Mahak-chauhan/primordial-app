@@ -6,3 +6,7 @@
 - Further sources are listed in the game under Field guide > Sources.
 - **Music and sound effects** are synthesized by the game itself (`Primordial/Web/js/audio.js`).
 - Game design, code and art: Kushal Raj Roy, built with Claude (Anthropic).
+
+## Pictures
+
+The figures and badges in `Primordial/Web/assets/images/` were made with an AI image generator and supplied by the project owner. Known mistakes in each figure are listed in `FIGS` in `js/content.js` and shown in the game.

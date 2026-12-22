@@ -129,7 +129,7 @@ function resize(){
   const sideFit=side?2*Math.atan(6.6/CAM.base.distanceTo(CAM.target)*h/(w*.45))*180/Math.PI:0;
   camera.fov=Math.min(84,Math.max(38,vf,fit,sideFit));
   const centerY=topH+(h-topH-botH)/2;
-  camera.setViewOffset(w,h,side?Math.round(w*.27):0,Math.round(h/2-centerY),w,h); camera.updateProjectionMatrix();
+  camera.setViewOffset(w,h,side?Math.round(w*.27):document.body.classList.contains('docked')?175:0,Math.round(h/2-centerY),w,h); camera.updateProjectionMatrix();
 }
 function clearGroup(g){ while(g.children.length){ const o=g.children.pop(); o.traverse(n=>{ if(n.material) (Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{ if(m.dispose&&!m._shared) m.dispose(); }); if(n.geometry&&!Object.values(GEO).includes(n.geometry)&&n.type!=='Sprite') n.geometry.dispose(); }); } }
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Primordial: Evolution Story</title>
-<meta name="claude:search" content="Primordial is a turn-based 3D evolution game played in the browser. You are a scientist who tests ideas with phages, the viruses of bacteria, then uses the results to guide a family of cells through eight eras, choosing to grow, share genes, mutate or shelter. Has seven research ranks, a lab notebook, a synth soundtrack, a daily challenge and a field guide to the science.">
+<meta name="claude:search" content="Primordial is a turn-based 3D evolution game played in the browser. You are a scientist who tests ideas with phages, the viruses of bacteria, then uses the results to guide a family of cells through eight eras, choosing to grow, share genes, mutate or shelter. Opens each era with an illustrated phage dilemma, and has annotated figures, an offline research agent, seven research ranks, a lab notebook, a synth soundtrack, a daily challenge and a field guide to the science.">
 <meta name="description" content="Test ideas with phages, then guide one family of cells through 4 billion years. A free 3D evolution game based on real experiments.">
 <meta property="og:title" content="Primordial: Evolution Story">
 <meta property="og:description" content="Be the scientist. Test ideas with phages and solve 4 billion years of evolution. Free, no ads, no sign-in.">
@@ -40,10 +40,11 @@
   <div class="energy" id="energy"></div>
   <div class="acts" id="acts"></div>
 </div></div>
-<section id="drawer" class="hidden" aria-label="Notes from Pip, your lab partner" tabindex="-1"></section>
+<section id="drawer" class="hidden" aria-label="Dr. Phage-Bot, your research agent" tabindex="-1"></section>
 <div id="title"></div>
 <div id="inspect" class="hidden"></div>
 <div class="overlay hidden" id="ov"><div class="card" id="pop" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<section id="scope" class="hidden" role="dialog" aria-modal="true" aria-labelledby="scT"></section>
 <div id="toast" role="status"></div>
 <noscript>Primordial needs JavaScript to run.</noscript>
 <script src="three.min.js"></script>

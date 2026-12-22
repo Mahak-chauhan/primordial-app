@@ -47,8 +47,9 @@ EIGHT ERAS, ONE STORY
 • The Antibiotic, today: find out how resistance wins, then use a phage to turn evolution against it.
 
 YOUR LAB
-• Eight experiments based on published phage research
-• Pip, a lab partner who spots patterns and asks questions, without giving the answer away
+• Eight phage eras, each with a dilemma based on published research
+• Eight illustrated figures to explore label by label
+• Dr. Phage-Bot, a research agent that spots patterns and asks questions, without giving the answer away
 • A notebook that fills up with your discoveries
 • Seven research ranks, from Early Researcher I to Primordial Distinguished Scientist
 
@@ -113,7 +114,7 @@ Free, all countries. Turn on "Make this app available on Mac (Apple silicon)" on
 
 > Primordial is a short educational 3D game about evolution for ages 9 and up. No login, no network access, no data collection, no purchases.
 >
-> How to play: tap Enter the lab, pick a hypothesis in the first experiment, read the result, then Start. Each turn tap Grow, Share, Mutate or Shelter; the panel above the buttons explains what happened. Each era takes 8 or 9 turns. Tip for a quick review: in Settings, choose Explorer and turn on "Open every era", then open any era from the title screen.
+> How to play: tap Enter the lab, Start the first experiment, then What should we test? Pick one of the two strategies, read the result, then Start. Each turn tap Grow, Share, Mutate or Shelter; the panel above the buttons explains what happened. Each era takes 8 or 9 turns. Tip for a quick review: in Settings, choose Explorer and turn on "Open every era", then open any era from the title screen.
 >
 > The game scene is rendered with WebGL inside a WKWebView. All game files (HTML, the three.js library and fonts) are bundled in the app and it works offline. Native features: haptic feedback on game events, full-screen presentation, and blocking of all outside navigation. The science content is based on Fondi (2011), Bioinformatics of Genome Evolution, Firenze University Press.
 

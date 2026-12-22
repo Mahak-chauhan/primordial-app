@@ -1,8 +1,8 @@
-// ===================== LAB PARTNER =====================
-// Pip, the scientist's lab partner. A fixed list of rules, not an AI: no network, no randomness,
+// ===================== RESEARCH AGENT =====================
+// Dr. Phage-Bot, the scientist's research agent. A fixed list of rules, not an AI: no network, no randomness,
 // no DOM. It looks at the state of the game and returns at most one remark per turn.
 // Career ranks live here too, because they are also pure rules over the saved progress.
-// The words are in content.js (PIP, NOTES, RANK_TEXT); this file only decides what and when.
+// The words are in content.js (BOT, NOTES, RANK_TEXT); this file only decides what and when.
 (function(root){
 'use strict';
 
@@ -50,7 +50,7 @@ const RULES=[
 ].sort((a,b)=>b.p-a.p);
 
 const fresh=()=>({last:{},spoke:-9});
-// (what the game looks like, what Pip said before) -> one remark or null, every field note proven, new memory
+// (what the game looks like, what it said before) -> one remark or null, every field note proven, new memory
 function observe(v,mem=fresh()){
   const hits=v.over&&v.gen<v.gens?[]:RULES.filter(r=>r.when(v)), notes=[...new Set(hits.filter(r=>r.note).map(r=>r.note))];
   const pick=v.over?null:hits.find(r=>v.gen-(r.id in mem.last?mem.last[r.id]:-99)>=r.cool&&(r.p>=5||v.gen-mem.spoke>=2));
@@ -60,9 +60,10 @@ function observe(v,mem=fresh()){
 
 // ---------- career ranks ----------
 // done: eras that are both won and have their phage discovery logged. supported: eras with a supported hypothesis.
+// The dilemmas have two answers, so guessing alone gets about 4 of 8. Six takes some thought.
 const RANKS=[
   {id:'er1',done:1},{id:'er2',done:2},{id:'er3',done:3},{id:'jr',done:4},{id:'sr1',done:6},{id:'sr2',done:7},
-  {id:'dist',done:8,supported:4,three:1},
+  {id:'dist',done:8,supported:6,three:1},
 ];
 function progress(ENG,D){
   const lab=D.lab||{}, found=lab.found||{}, ok=lab.ok||{}, best=D.best||{};

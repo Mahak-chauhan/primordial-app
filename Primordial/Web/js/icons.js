@@ -61,18 +61,5 @@ function drawIcon(X,k,x,y,s,c){
   X.restore();
 }
 function geneBadge(g,s=22){ return `<span role=\"img\" aria-label=\"${ENG.GENES[g].name}\" style="display:inline-grid;place-items:center;width:${s}px;height:${s}px;border-radius:50%;background:${GCOL[g]};vertical-align:-0.3em">${iconSVG(g,s*.68,'#fff')}</span>`; }
-// Seven career emblems. Each has its own outline, so they can be told apart without color.
-function emblem(i,s=56,on=true){
-  const pal=[['#2f9e8a','#d8f5ee'],['#2f7fc4','#dcefff'],['#4a63d8','#e2e7ff'],['#7a4fd0','#ece2ff'],['#b0457f','#ffe3f0'],['#b8562a','#ffe9dc'],['#c98a10','#fff3cf']][i], [a,b]=on?pal:['#bdb7a6','#e6e1d3'], ink=on?'#fff':'#f7f4ea';
-  const poly=(n,r1,r2,o=-Math.PI/2)=>Array.from({length:n*(r2?2:1)},(_,k)=>{ const m=r2?2*n:n,r=r2&&k%2?r2:r1,q=o+k*2*Math.PI/m; return (32+r*Math.cos(q)).toFixed(1)+' '+(32+r*Math.sin(q)).toFixed(1); }).join('L');
-  const phage=(x,y,z,c)=>`<g transform="translate(${x-12*z} ${y-12*z}) scale(${z})">${ICONS.phage.map(p=>p.f?`<path d="${p.d}" fill="${c}"/>`:`<path d="${p.d}" fill="none" stroke="${c}" stroke-width="${p.w+.3}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`;
-  const star=(x,y,r)=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0-10L2.900-3.500 9.800-3 4.500 1.500 6.200 8.500 0 4.700-6.200 8.500-4.500 1.500-9.800-3-2.900-3.500z" fill="${on?'#ffd766':ink}"/>`;
-  const laurel=`<path d="M13 22c-3 11 1 22 11 28M51 22c3 11-1 22-11 28" fill="none" stroke="${ink}" stroke-width="2.200" stroke-linecap="round"/>${[[12,28,-20],[12.5,36,-45],[16,44,-65],[52,28,20],[51.5,36,45],[48,44,65]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="2.200" ry="4.500" transform="rotate(${r} ${x} ${y})" fill="${ink}"/>`).join('')}`;
-  let g='';
-  if(i<3){ g=`<circle cx="32" cy="32" r="29" fill="${a}"/><circle cx="32" cy="32" r="22.500" fill="${b}"/><circle cx="32" cy="32" r="22.500" fill="none" stroke="${ink}" stroke-width="2"/>`+[[[32,32]],[[25,28],[39,37]],[[32,22.500],[23,38],[41,38]]][i].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${a}"/><circle cx="${x}" cy="${y}" r="2.300" fill="${b}"/>`).join(''); }
-  if(i===3) g=`<path d="M${poly(6,30)}Z" fill="${a}" stroke="${b}" stroke-width="2.500" stroke-linejoin="round"/>${phage(32,32,1.55,ink)}`;
-  if(i===4) g=`<path d="M32 3l25 8v20c0 15-10 25-25 30C17 56 7 46 7 31V11z" fill="${a}" stroke="${b}" stroke-width="2.500"/>${phage(32,35,1.400,ink)}${star(32,13,5)}`;
-  if(i===5) g=`<path d="M32 3l25 8v20c0 15-10 25-25 30C17 56 7 46 7 31V11z" fill="${a}" stroke="${b}" stroke-width="2.500"/>${laurel}${phage(32,35,1.150,ink)}${star(26,13,4.500)}${star(38,13,4.500)}`;
-  if(i===6) g=`<path d="M${poly(16,31,26)}Z" fill="${a}"/><circle cx="32" cy="32" r="23.500" fill="${on?'#7d4f00':a}" stroke="${b}" stroke-width="2"/>${phage(32,35,1.300,on?'#ffe9a6':ink)}${star(32,14,6)}${star(15,24,3.500)}${star(49,24,3.500)}`;
-  return `<svg class="emblem" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 64 64">${g}</svg>`;
-}
+// Seven career badges, cut from the research-station picture. The name always stands next to them, so they carry no alt text.
+const emblem=(i,s=56,on=true)=>`<img class="emblem ${on?'':'off'}" src="assets/images/badge_${i+1}.png" width="${s}" height="${s}" alt="" draggable="false">`;
