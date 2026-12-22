@@ -1,0 +1,13 @@
+{
+  "name": "primordial",
+  "private": true,
+  "license": "MIT",
+  "description": "A 3D evolution game based on real phage experiments. No dependencies, no build step.",
+  "homepage": "https://kroy3.github.io/primordial-app/",
+  "repository": "github:kroy3/primordial-app",
+  "scripts": {
+    "start": "python3 -m http.server 8000 -d Primordial/Web",
+    "test": "node --test tests/engine.test.js tests/agent.test.js",
+    "balance": "node tests/bots.js"
+  }
+}

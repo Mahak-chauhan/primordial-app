@@ -1,0 +1,23 @@
+name: Science correction
+description: Something in the game is wrong, misleading or out of date
+labels: [documentation]
+body:
+  - type: textarea
+    id: claim
+    attributes:
+      label: What does the game say or show?
+      description: Copy the text, or name the figure and its label.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What should it say?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A DOI or link, if you have one. You can still report it without one.
+      placeholder: https://doi.org/...
