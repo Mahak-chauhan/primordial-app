@@ -1,12 +1,16 @@
 # Primordial: Evolution Story
 
-A turn-based 3D evolution game. Guide one family of cells through eight eras, from the first ocean to antibiotics today. It runs in any modern browser and is also packaged as an iPhone and iPad app.
+A story-based 3D investigation game about evolution. You are a scientist who tests ideas on bacteriophages (phages, the viruses of bacteria), then uses the results to guide one family of cells through eight eras, from the first ocean to antibiotics today. It runs in any modern browser and is also packaged as an iPhone and iPad app.
 
+- **Eight phage eras**, each opening with a figure and a strategic dilemma based on published work. The conditions change the right answer. On a second visit each era offers a classic experiment instead. A supported hypothesis gives an advantage in that era. An unsupported one costs a little energy and still teaches the result.
+- **Eight annotated figures.** Tap one for a labelled close-up, including what the picture gets wrong.
+- **Dr. Phage-Bot, an offline research agent.** A fixed list of rules, not an AI: it reads the state of the simulation, asks questions and keeps the notebook. It docks beside the game on wide screens.
+- **Seven research ranks** with badges, from Early Researcher I to Primordial Distinguished Scientist.
 - **Four actions, real trade-offs.** Grow, Share, Mutate and Shelter, paid for with energy. The buttons show the true odds.
 - **Surprise events and branching traits**, so no two stories play the same.
 - **Live synth score.** Each era has its own scale, tempo and instruments, and the music follows the danger. There are no audio files.
 - **Field guide** with the science, a glossary, what the game simplifies, and sources.
-- **Daily challenge**, trophies, three difficulty levels and saved progress. No accounts, ads or tracking.
+- **Daily challenge**, awards, three difficulty levels and saved progress. No accounts, ads or tracking.
 
 ## Play it on the web
 
@@ -23,13 +27,30 @@ There is no build step. Run `python3 -m http.server -d Primordial/Web` and open 
 | File in `Primordial/Web/` | What it does |
 |---|---|
 | `js/engine.js` | the rules: eras, odds, traits, events, scoring. No graphics, fully repeatable from a seed |
-| `js/content.js` | all story and field-guide text |
+| `js/agent.js` | Dr. Phage-Bot's rules (what to say and when) and the rank rules. Pure functions, no screen code |
+| `js/content.js` | all text: story, phage eras (`CASE`), classic experiments (`LAB`), figure labels (`FIGS`), Dr. Phage-Bot's lines, field guide, sources |
 | `js/world.js` | the 3D scenes |
 | `js/audio.js` | music and sound effects |
 | `js/ui.js` | screens, saving and game flow |
-| `sw.js`, `manifest.webmanifest` | offline play and home-screen install (web only). If you add a file, list it in `sw.js` |
+| `assets/images/` | the figures and badges |
+| `sw.js`, `manifest.webmanifest` | offline play and home-screen install (web only). If you add a file, list it in `sw.js`. A listed file that doesn't exist breaks offline play; the tests check for this |
 
-`node --test tests/engine.test.js` checks the rules. `node tests/bots.js soup` plays one era with automated players and prints win rates; use it after changing any number in `engine.js`.
+`node --test tests/engine.test.js tests/agent.test.js` checks the rules, the agent, the ranks, the phage eras and the figures. `node tests/bots.js soup` plays one era with automated players and prints win rates; use it after changing any number in `engine.js`.
+
+## How the investigation fits together
+
+| Simulation | Phage era: dilemma | Classic experiment (second visit) | Advantage if supported | Rank for solving this many eras |
+|---|---|---|---|---|
+| The Soup | Ancestral Phage: grip or burst | mutation comes before the test | Grow finds genes 1.4x as often | 1: Early Researcher I |
+| The Great Swap | Receptor Adaptation: diversify or switch | phages swap genes in one host | Share 1.2x | 2: Early Researcher II |
+| Nitrogen Famine | Lysogenic Symbiosis: lytic or lysogenic | a new way in takes several steps | one founder has the half gene | 3: Early Researcher III |
+| The Oxygen Crisis | CRISPR Arms Race: anti-CRISPR or speed | burst or hide | waves 20% weaker, except the last | 4: Junior Researcher |
+| The Merger | Transduction & HGT: gene transfer or lysis | a prophage changes its host | Share 1.2x | |
+| Stronger Together | Multi-Host Expansion: generalist or specialist | phages beat CRISPR in numbers | room for 10 more, Grow finds genes 1.5x as often | 6: Senior Researcher I |
+| Onto Land | Synthetic Co-Evolution: depolymerase or cocktail | phages carry useful genes | one founder has the handshake gene | 7: Senior Researcher II |
+| The Antibiotic | Primordial Apex: is there a final winner? | escaping the phage costs drug resistance | Share 1.25x | 8: Primordial Distinguished Scientist, plus 6 supported hypotheses and one 3-star era |
+
+An era counts as solved when it is won and its discovery is logged. Ranks are never taken away. The daily challenge has no experiments, so it is the same for everyone.
 
 # iOS app package
 
@@ -49,7 +70,7 @@ ExportOptions.plist          tells Xcode to upload the build to App Store Connec
 AppStore/metadata.md         every App Store Connect field, ready to paste
 AppStore/screenshots/        iPhone 6.9" (1320x2868) and iPad 13" (2064x2752) screenshots
 docs/privacy.html, docs/support.html   pages for the required Privacy and Support URLs
-CREDITS.md                   licenses for three.js and the fonts, book citation
+CREDITS.md                   licenses for three.js and the fonts, book citation, picture credits
 ```
 
 ## What you need

@@ -137,6 +137,8 @@ const SFX={
   win(t){ [[0,2,4],[3,5,7],[4,6,8],[7,9,11]].forEach((c,i)=>c.forEach((d,k)=>{ const q=t+i*.24+k*.012,L=i===3?2:.4; const g=S(q,.13,.01,L,{wet:.55,pan:(k-1)*.4}); const lp=filt('lowpass',2600,.8,g); osc('sawtooth',mtof(note(d,1)),q,L+.1,lp,-6); osc('triangle',mtof(note(d,1)),q,L+.1,lp,6); })); for(let i=0;i<8;i++){ const q=t+.95+i*.07; fm(q,mtof(note(i*2,2)),2.01,1,.8,S(q,.1,.003,.7,{pan:Math.random()*1.6-.8,wet:.6,ec:.3})); } duck(.2,3.2); },
   lose(t){ [4,3,1,0].forEach((d,i)=>{ const q=t+i*.36,L=i===3?1.9:.5; const g=S(q,.24,.03,L,{wet:.65}); const lp=filt('lowpass',800,1,g); const o=osc('triangle',mtof(note(d,0)),q,L+.1,lp); if(i===3) o.frequency.linearRampToValueAtTime(mtof(note(0,0))*.97,q+L); osc('sine',mtof(note(d,-1)),q,L+.1,g); }); duck(.15,3.4); },
   star(t,i=0){ fm(t,mtof(note(4+i*2,2)),3,1.6,.9,S(t,.22,.003,.8,{wet:.5,ec:.2})); },
+  rank(t){ [[0,4,7],[5,9,12],[7,11,14],[12,16,19]].forEach((c,i)=>c.forEach((d,k)=>{ const q=t+i*.19,L=i===3?1.9:.3,g=S(q,.13,.01,L,{wet:.5,pan:(k-1)*.4}); const lp=filt('lowpass',3000,.8,g); osc('sawtooth',mtof(note(0,1)+d),q,L+.1,lp,-5); osc('triangle',mtof(note(0,1)+d),q,L+.1,lp,5); })); for(let i=0;i<6;i++) LEADs(t+.8+i*.07,note(i*2,2)); duck(.25,2.6); },
+  data(t){ for(let i=0;i<4;i++) fm(t+i*.09,mtof(note(i*2,2)),2,1.2,.18,S(t+i*.09,.1,.003,.14,{wet:.25})); },
   badge(t){ [0,4,7,11].forEach((d,i)=>LEADs(t+i*.07,note(d,2))); },
 };
 function LEADs(t,m){ fm(t,mtof(m),4,1.2,.6,S(t,.15,.003,.5,{wet:.5})); }

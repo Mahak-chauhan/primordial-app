@@ -18,13 +18,13 @@ Copy each field into App Store Connect (My Apps > Primordial > App Store tab). C
 
 ## Promotional Text (max 170, can be changed any time without review)
 
-Play as a family of cells for 4 billion years. Grow, share genes, survive the heat, the famine, the sun and antibiotics. Learn evolution by living it.
+Be the scientist. Test ideas on phages, the viruses of bacteria, then use what you learn to guide a family of cells through 4 billion years of evolution.
 
 ## Description (max 4000)
 
-You are not one creature. You are a lineage: a family of cells that keeps copying itself for 4 billion years, from the first warm ocean to today.
+You are a scientist with a big question: how does evolution work? You can't watch cells for 4 billion years, but you can watch phages, the viruses of bacteria. They evolve in days.
 
-Primordial is a short 3D story game that teaches how evolution really works. Every turn you make one choice, and each has a price:
+Before each of eight eras, you test an idea on phages in the lab. Then you put the result to work in a simulation, guiding one family of cells from the first warm ocean to today. Every turn you make one choice, and each has a price:
 
 GROW: your cells copy their DNA and store energy. Some copies break, and once in a while a lucky mistake creates a brand-new gene.
 
@@ -44,24 +44,31 @@ EIGHT ERAS, ONE STORY
 • The Merger, 1.8 billion years ago: move into a giant cell and become its power station.
 • Stronger Together, 800 million years ago: hunters eat single cells. Learn to hold on to each other.
 • Onto Land, 500 million years ago: pass your sun-shield gene to the first land plants.
-• The Antibiotic, today: survive three doses, then discover why that is a real problem for people.
+• The Antibiotic, today: find out how resistance wins, then use a phage to turn evolution against it.
 
-Between eras your family splits, and you choose which branch to follow. Surprise events, a daily challenge, trophies and three difficulty levels keep every run different. The music is synthesized live and rises with the danger.
+YOUR LAB
+• Eight phage eras, each with a dilemma based on published research
+• Eight illustrated figures to explore label by label
+• Dr. Phage-Bot, a research agent that spots patterns and asks questions, without giving the answer away
+• A notebook that fills up with your discoveries
+• Seven research ranks, from Early Researcher I to Primordial Distinguished Scientist
+
+Between eras your family splits, and you choose which branch to follow. Surprise events, a daily challenge, awards and three difficulty levels keep every run different. The music is synthesized live and rises with the danger.
 
 Every gene you win joins your lineage's DNA and travels with you into the next era.
 
 MADE FOR CURIOUS KIDS (AND GROWN-UPS)
 • Written for ages 9 and up, with short sentences and a plain-language explanation every turn
-• Real science in every chapter: gene duplication, horizontal gene transfer, LUCA, nitrogen fixation, plasmids and antibiotic resistance
+• Real science in every chapter: gene duplication, horizontal gene transfer, LUCA, nitrogen fixation, plasmids, phages, CRISPR and antibiotic resistance
 • A built-in field guide with a glossary, sources, and what the game simplifies
 • Works completely offline
 • No ads, no in-app purchases, no accounts, no data collected
 
-The science is based on Marco Fondi's "Bioinformatics of Genome Evolution: From Ancestral to Modern Metabolism" (Firenze University Press, 2011).
+The science is based on Marco Fondi's "Bioinformatics of Genome Evolution: From Ancestral to Modern Metabolism" (Firenze University Press, 2011) and on published phage research listed in the field guide.
 
 ## Keywords (max 100, comma separated, no spaces)
 
-evolution,biology,science,cells,DNA,genes,LUCA,bacteria,antibiotic,STEM,classroom,microbe,natural
+evolution,biology,science,cells,DNA,genes,phage,bacteria,virus,antibiotic,STEM,classroom,microbe,lab
 
 ## URLs
 
@@ -85,9 +92,9 @@ Choose **Data Not Collected**. The app has no analytics, no accounts, no ads and
 
 Answer **None / No** to every content question (violence, horror, mature themes, gambling, profanity, contests, user-generated content, messaging, web access, and so on).
 
-There is one judgment call. The last chapter mentions antibiotics and says "only take antibiotics when a doctor prescribes them, and take them exactly as told." That is general health education, not treatment advice. If the questionnaire's medical item covers this, "Infrequent" is the safe answer; check whether it changes the rating before saving.
+There is one judgment call. In the last chapter the player picks a treatment plan (a phage together with an antibiotic) for an invented patient, and the game mentions a real case report. It also says to take antibiotics only as prescribed and never to change a treatment yourself. This is education, not advice, but it does show treatment information, so **"Infrequent" is the safer answer** on the medical item. Check how it changes the rating before saving.
 
-Expected result: 4+ (or 9+ if you answer "Infrequent" on the medical item).
+Expected result: about 9+ with "Infrequent" on the medical item. App Store Connect shows the final rating.
 
 ## Kids Category (optional)
 
@@ -107,7 +114,7 @@ Free, all countries. Turn on "Make this app available on Mac (Apple silicon)" on
 
 > Primordial is a short educational 3D game about evolution for ages 9 and up. No login, no network access, no data collection, no purchases.
 >
-> How to play: tap Begin the story, then Start. Each turn tap Grow, Share, Mutate or Shelter; the panel above the buttons explains what happened. Each era takes 8 or 9 turns. Tip for a quick review: in Settings, choose Explorer and turn on "Open every era", then open any era from the title screen.
+> How to play: tap Enter the lab, Start the first experiment, then What should we test? Pick one of the two strategies, read the result, then Start. Each turn tap Grow, Share, Mutate or Shelter; the panel above the buttons explains what happened. Each era takes 8 or 9 turns. Tip for a quick review: in Settings, choose Explorer and turn on "Open every era", then open any era from the title screen.
 >
 > The game scene is rendered with WebGL inside a WKWebView. All game files (HTML, the three.js library and fonts) are bundled in the app and it works offline. Native features: haptic feedback on game events, full-screen presentation, and blocking of all outside navigation. The science content is based on Fondi (2011), Bioinformatics of Genome Evolution, Firenze University Press.
 

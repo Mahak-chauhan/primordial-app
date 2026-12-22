@@ -15,7 +15,7 @@ const GENES={
   glue:{name:'cell-glue gene',real:'cadherins and other adhesion genes'},
   sig:{name:'handshake gene',real:'symbiosis signalling genes'},
   pal:{name:'sun-shield gene',real:'PAL, phenylalanine ammonia-lyase'},
-  res:{name:'antibiotic-resistance gene',real:'beta-lactamase and others, often on plasmids'},
+  res:{name:'antibiotic-resistance gene',real:'drug pumps, beta-lactamase and others, often on plasmids'},
 };
 
 const ramp=(from,pow,top)=>(g,G)=> g<=from?0 : g>=G?1 : Math.pow((g-from)/(G-from),pow)*top;
@@ -28,14 +28,14 @@ const CH=[
  {key:'soup', era:'4 billion years ago', title:'The Soup',
   need:'tool', gens:8, start:6, startGenes:[], cap:40,
   mGain:.03, gain:g=>g.has('tool')?null:'tool', share:.12, shareGene:null, virus:.12,
-  meter:{label:'Food left',col:'#ffd23f',invert:true}, kill:ramp(3,2,.7), win:5, stars:[11,20]},
+  meter:{label:'Food left',col:'#ffd23f',invert:true}, kill:ramp(3,2,.7), win:5, stars:[10,17]},
  {key:'swap', era:'3.8 billion years ago', title:'The Great Swap',
   need:'shield', gens:8, start:6, startGenes:['tool'], cap:40,
   mGain:.004, gain:g=>g.has('shield')?null:'shield', share:.1, shareGene:'shield', virus:.2, neighbors:true,
   meter:{label:'Heat',col:'#ff7a4d'}, kill:ramp(2,1.5,.75), win:6, stars:[14,26]},
  {key:'nitro', era:'3 billion years ago', title:'Nitrogen Famine',
   need:'nif', gens:9, start:8, startGenes:['tool','shield'], cap:40,
-  mGain:.115, gain:g=>g.has('nif')?null:g.has('half')?'nif':'half', share:.12, shareGene:null, virus:.15,
+  mGain:.125, gain:g=>g.has('nif')?null:g.has('half')?'nif':'half', share:.12, shareGene:null, virus:.15,
   meter:{label:'Nitrogen left',col:'#9be3ff',invert:true}, kill:ramp(3,2,.7), win:4, stars:[8,16]},
  {key:'oxygen', era:'2.4 billion years ago', title:'The Oxygen Crisis',
   need:'oxy', gens:8, start:8, startGenes:['tool','shield','nif'], cap:40,
@@ -48,8 +48,8 @@ const CH=[
   carrier:'pump', mGain:.07, gain:g=>g.has('pump')?null:'pump', share:.48, virus:.08,
   meter:{label:'Oxygen in the water',col:'#8fd0ff'}, kill:ramp(4,1.8,.6), win:2, stars:[3,4]},
  {key:'together', era:'800 million years ago', title:'Stronger Together',
-  need:'glue', gens:8, start:8, startGenes:['tool','shield','nif','oxy','pump'], cap:40,
-  mGain:.024, gain:g=>g.has('glue')?null:'glue', share:.1, shareGene:null, virus:.12, clump:true,
+  need:'glue', gens:8, start:12, startGenes:['tool','shield','nif','oxy','pump'], cap:40,
+  mGain:.016, gain:g=>g.has('glue')?null:'glue', share:.1, shareGene:null, virus:.12, clump:true,
   // the predator hunts from the start, and being in a group protects everyone in it a little
   meter:{label:'Hungry predators',col:'#ff9ad0'}, kill:(g,G)=> g<=1?0 : g>=G?1 : .18+.07*g, win:8, stars:[16,28]},
  {key:'land', era:'500 million years ago', title:'Onto Land',
@@ -58,7 +58,7 @@ const CH=[
   meter:{label:'UV sunlight',col:'#ffe066'}, kill:ramp(2,2,.75), win:3, stars:[4,5]},
  {key:'today', era:'Today', title:'The Antibiotic',
   need:'res', gens:9, start:10, startGenes:['tool','shield','nif','oxy','pal'], cap:40, doses:[4,6,9],
-  mGain:.008, gain:g=>g.has('res')?null:'res', share:.045, shareGene:'res', virus:.1, neighbors:true,
+  mGain:.008, gain:g=>g.has('res')?null:'res', share:.036, shareGene:'res', virus:.1, neighbors:true,
   meter:{label:'Antibiotic doses',col:'#ff7d8a'},
   kill:(g,G,c)=> c.doses.includes(g)?(g===G?1:.88):0, win:6, stars:[14,26]},
 ];
@@ -82,8 +82,16 @@ const DIFF={
   hard:{name:'Extinction',kill:1.25,gain:.72,share:.78},
 };
 
+// A supported hypothesis in the lab earns the era's edge; an unsupported one costs a little energy.
+// Every edge flows through mods() or the founders, so the odds on the buttons stay true.
+const EDGES={
+  soup:{gain:1.4}, swap:{share:1.2}, nitro:{founder:'half'}, oxygen:{kill:.8},
+  merger:{share:1.2}, together:{cap:10,gain:1.5}, land:{founder:'sig'}, today:{share:1.25},
+};
+
 const COST={grow:-1,share:1,mutate:2,shelter:1};
 const M_BREAK=.2;
+const LOAD=1.5; // mutation load: the more broken cells there already are, the more new copies Mutate breaks
 
 function makeRng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function shuffle(a,R){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -104,14 +112,18 @@ function mods(S){
   if(has('hardy')){ kill*=.85; gain*=.9; }
   if(has('crowd')){ cap+=10; harm*=1.2; }
   if(S.immune) harm=0;
-  return {brk,gain,share,virus,harm,kill,shelter,cap,maxE,startE,twins,start,mutGain:Math.min(.5,gain*4),mutBrk:Math.min(.7,brk*2.2)};
+  let mutGain=gain*4; // before the lab edge: the soup edge is about ordinary copying
+  if(S.lab){ const e=S.lab.ok?EDGES[c.key]:{startE:-1}; gain*=e.gain||1; share*=e.share||1; kill*=e.kill||1; startE+=e.startE||0; cap+=e.cap||0; }
+  const load=S.cells.length?S.cells.filter(x=>x.bad).length/S.cells.length:0;
+  return {brk,gain,share,virus,harm,kill,shelter,cap,maxE,startE,twins,start,mutGain:Math.min(.5,mutGain),mutBrk:Math.min(.9,brk*2.2+LOAD*load)};
 }
 
 function startChapter(i,rng,opt={}){
   const c=CH[i];
-  const S={ch:i,gen:0,over:null,nid:1,cells:[],hosts:[],rng,traits:opt.traits||[],diff:opt.diff||'normal',immune:false,energy:0,hist:[],stats:{born:0,broke:0,gained:0,got:0,virus:0,died:0,faded:0,acts:{}},tree:{}};
+  const S={ch:i,gen:0,over:null,nid:1,cells:[],hosts:[],rng,traits:opt.traits||[],diff:opt.diff||'normal',immune:false,lab:opt.lab||null,energy:0,hist:[],stats:{born:0,broke:0,gained:0,got:0,virus:0,died:0,faded:0,acts:{}},tree:{}};
   const m=mods(S); S.energy=m.startE;
   for(let k=0;k<m.start;k++) addCell(S,new Set(c.startGenes),null);
+  const f=S.lab&&S.lab.ok&&EDGES[c.key].founder; if(f) S.cells[0].g.add(f), S.cells[0].how[f]={by:'lab',turn:0};
   if(c.hosts) for(let k=0;k<c.hosts;k++) S.hosts.push({id:S.nid++,g:new Set()});
   // one surprise on most eras; its turn and kind are fixed by the seed
   S.eventAt=2+Math.floor(rng()*(c.gens-4));
@@ -124,7 +136,8 @@ function addCell(S,g,parent,x={}){
   const cell=Object.assign({id:S.nid++,g,parent:parent?parent.id:null,gen:parent?parent.gen+1:0,turn:S.gen,bad:parent?parent.bad:false,how:parent?Object.assign({},parent.how):{}},x);
   S.cells.push(cell); return cell;
 }
-const carriers=S=>{ const c=CH[S.ch]; return S.cells.filter(x=>x.g.has(c.need)).length; };
+// a broken cell cannot use its genes, so only healthy carriers count
+const carriers=S=>{ const c=CH[S.ch]; return S.cells.filter(x=>x.g.has(c.need)&&!x.bad).length; };
 const hostsWon=S=>S.hosts.filter(h=>h.g.has(CH[S.ch].need)).length;
 function log(S){ S.hist.push({gen:S.gen,n:S.cells.length,k:carriers(S),h:S.hosts.length,hk:hostsWon(S)}); }
 
@@ -154,14 +167,14 @@ function odds(S){
 }
 const canAct=(S,a)=>!S.over && COST[a]!==undefined && S.energy>=COST[a];
 
-function copyCells(S,rep,gainP,breakP,twins,part=1){
+function copyCells(S,rep,gainP,breakP,twins,part=1,rough=false){ // rough: a failed copy also hurts the parent
   const c=CH[S.ch], R=S.rng, m=mods(S);
   for(const p of shuffle([...S.cells],R).slice(0,Math.ceil(S.cells.length*part))){
     const n=twins&&R()<twins?2:1;
     for(let k=0;k<n;k++){
       if(S.cells.length>=m.cap){ rep.crowded=true; return; }
       const d=addCell(S,new Set(p.g),p); const r=R();
-      if(r<breakP){ if(!d.bad){ d.bad=true; rep.broke++; } }
+      if(r<breakP){ if(!d.bad){ d.bad=true; rep.broke++; } if(rough) p.bad=true; }
       else if(r<breakP+gainP){ const ng=c.gain(d.g); if(ng){ d.g.add(ng); d.how[ng]={by:'mistake',turn:S.gen}; rep.gained.push({id:d.id,gene:ng}); } }
       rep.born++; rep.births.push(d.id);
     }
@@ -177,7 +190,7 @@ function stepGen(S,act){
   S.energy=Math.min(m.maxE,S.energy-COST[act]);
 
   if(act==='grow') copyCells(S,rep,m.gain,m.brk,m.twins);
-  if(act==='mutate') copyCells(S,rep,m.mutGain,m.mutBrk,0,.5);
+  if(act==='mutate') copyCells(S,rep,m.mutGain,m.mutBrk,0,.5,true);
   if(act==='share'){
     if(c.hosts){
       const p=Math.min(.95,m.share*hostPower(S));
@@ -213,7 +226,7 @@ function stepGen(S,act){
 function settle(S){
   const c=CH[S.ch], pool=c.hosts?S.hosts:S.cells;
   if(!pool.length||!S.cells.length) S.over='lose';
-  else if(S.gen>=c.gens) S.over=pool.filter(t=>t.g.has(c.need)).length>=c.win?'win':'lose';
+  else if(S.gen>=c.gens) S.over=(c.hosts?hostsWon(S):carriers(S))>=c.win?'win':'lose';
 }
 function result(S){
   const c=CH[S.ch]; const k=c.hosts?hostsWon(S):carriers(S);
@@ -266,7 +279,7 @@ function resolveEvent(S,choice){
   S.eventKey=null; const h=S.hist[S.hist.length-1]; h.n=S.cells.length; h.k=carriers(S);
   return {rep,text,learn:e.learn};
 }
-function traitOffer(owned,rng){ return shuffle(Object.keys(TRAITS).filter(k=>!owned.includes(k)),rng).slice(0,3); }
+function traitOffer(owned,rng,n=3){ return shuffle(Object.keys(TRAITS).filter(k=>!owned.includes(k)),rng).slice(0,n); }
 
 // ---------- daily challenge: the same three eras for everyone on the same date ----------
 function dailyPlan(dateStr){
@@ -276,6 +289,6 @@ function dailyPlan(dateStr){
   return {seed,eras,traits,diff:'normal'};
 }
 
-const api={GENES,CH,TRAITS,DIFF,COST,EVENTS,makeRng,hashStr,shuffle,mods,startChapter,stepGen,resolveEvent,canAct,odds,killChance,meterLevel,carriers,hostsWon,result,traitOffer,dailyPlan,hostPower};
+const api={GENES,CH,TRAITS,DIFF,COST,EDGES,EVENTS,makeRng,hashStr,shuffle,mods,startChapter,stepGen,resolveEvent,canAct,odds,killChance,meterLevel,carriers,hostsWon,result,traitOffer,dailyPlan,hostPower};
 if(typeof module!=='undefined'&&module.exports) module.exports=api; else root.ENG=api;
 })(typeof window!=='undefined'?window:globalThis);

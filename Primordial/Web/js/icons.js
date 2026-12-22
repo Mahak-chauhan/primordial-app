@@ -4,6 +4,8 @@ function gearD(){ let d=''; const n=8; for(let i=0;i<n;i++){ const a0=i/n*2*Math
 function petalsD(){ let d=''; for(let k=0;k<5;k++){ const a=-Math.PI/2+k*2*Math.PI/5, cx=12+5.2*Math.cos(a), cy=12+5.2*Math.sin(a), r=4.4; d+=`M${(cx+r).toFixed(2)} ${cy.toFixed(2)}a${r} ${r} 0 1 0 ${-2*r} 0a${r} ${r} 0 1 0 ${2*r} 0Z`; } return d; }
 function virusD(){ let d='M16.5 12a4.5 4.5 0 1 0-9 0a4.5 4.5 0 1 0 9 0Z'; for(let k=0;k<8;k++){ const a=k*Math.PI/4; const x1=12+5*Math.cos(a),y1=12+5*Math.sin(a),x2=12+8.5*Math.cos(a),y2=12+8.5*Math.sin(a); d+=`M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`; } return d; }
 const ICONS={
+  phage:[{d:'M12 1.8l4.4 2.5v4.600L12 11.400 7.600 8.900V4.300z',f:1},{d:'M12 11v6M9.800 13.200h4.400M9.800 15.400h4.400M11 17l-4.600-2.600L4 21.500M13 17l4.600-2.600L20 21.500M11.300 17.500L9.500 21.500M12.700 17.500l1.800 4',w:1.500}],
+  flask:[{d:'M9.500 3h5M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3',w:2.100},{d:'M8 15h8l2 4H6z',f:1}],
   oxy:[{d:'M12 3a9 9 0 1 0 .01 0z',w:2.4},{d:'M12 7a5 5 0 1 0 .01 0z',f:1}],
   pump:[{d:'M4 12a8 5.5 0 1 0 16 0a8 5.5 0 1 0-16 0',w:2.2},{d:'M7 12c1-3 2-3 2.6 0s1.7 3 2.4 0 1.7-3 2.4 0 1.7 3 2.6 0',w:2}],
   glue:[{d:'M8 9m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M16 9m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M12 16m-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0',f:1}],
@@ -59,4 +61,5 @@ function drawIcon(X,k,x,y,s,c){
   X.restore();
 }
 function geneBadge(g,s=22){ return `<span role=\"img\" aria-label=\"${ENG.GENES[g].name}\" style="display:inline-grid;place-items:center;width:${s}px;height:${s}px;border-radius:50%;background:${GCOL[g]};vertical-align:-0.3em">${iconSVG(g,s*.68,'#fff')}</span>`; }
-
+// Seven career badges, cut from the research-station picture. The name always stands next to them, so they carry no alt text.
+const emblem=(i,s=56,on=true)=>`<img class="emblem ${on?'':'off'}" src="assets/images/badge_${i+1}.png" width="${s}" height="${s}" alt="" draggable="false">`;

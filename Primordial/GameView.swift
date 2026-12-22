@@ -50,13 +50,19 @@ struct GameView: UIViewRepresentable {
         private let heavy = UIImpactFeedbackGenerator(style: .heavy)
         private let notify = UINotificationFeedbackGenerator()
 
-        // Native haptics, triggered by game events (new gene, deaths, antibiotic doses).
+        // Native haptics, triggered by game events (new gene, deaths, antibiotic doses, promotions).
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.name == "haptic", let kind = message.body as? String else { return }
             switch kind {
             case "success": notify.notificationOccurred(.success)
             case "warning": notify.notificationOccurred(.warning)
             case "heavy":   heavy.impactOccurred()
+            case "rank":    // a promotion: one firm thump, then the success pattern
+                heavy.impactOccurred()
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 180_000_000)
+                    self.notify.notificationOccurred(.success)
+                }
             default:        light.impactOccurred()
             }
         }
