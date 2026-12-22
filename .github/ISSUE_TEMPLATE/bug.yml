@@ -1,0 +1,23 @@
+name: Something is broken or confusing
+description: A bug, a display problem, or a moment where you didn't know what to do
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Tell us what you did, what you expected and what you saw. A screenshot helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari
+    validations:
+      required: true
+  - type: input
+    id: era
+    attributes:
+      label: Which era or screen?
+      placeholder: The Oxygen Crisis, turn 4

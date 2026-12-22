@@ -1,43 +1,82 @@
-# Primordial: Evolution Story
+<div align="center">
 
-A story-based 3D investigation game about evolution. You are a scientist who tests ideas on bacteriophages (phages, the viruses of bacteria), then uses the results to guide one family of cells through eight eras, from the first ocean to antibiotics today. It runs in any modern browser and is also packaged as an iPhone and iPad app.
+# Primordial
 
-- **Eight phage eras**, each opening with a figure and a strategic dilemma based on published work. The conditions change the right answer. On a second visit each era offers a classic experiment instead. A supported hypothesis gives an advantage in that era. An unsupported one costs a little energy and still teaches the result.
-- **Eight annotated figures.** Tap one for a labelled close-up, including what the picture gets wrong.
-- **Dr. Phage-Bot, an offline research agent.** A fixed list of rules, not an AI: it reads the state of the simulation, asks questions and keeps the notebook. It docks beside the game on wide screens.
-- **Seven research ranks** with badges, from Early Researcher I to Primordial Distinguished Scientist.
-- **Four actions, real trade-offs.** Grow, Share, Mutate and Shelter, paid for with energy. The buttons show the true odds.
-- **Surprise events and branching traits**, so no two stories play the same.
-- **Live synth score.** Each era has its own scale, tempo and instruments, and the music follows the danger. There are no audio files.
-- **Field guide** with the science, a glossary, what the game simplifies, and sources.
-- **Daily challenge**, awards, three difficulty levels and saved progress. No accounts, ads or tracking.
+**Choose a strategy for a virus. Then survive 4 billion years of evolution.**
 
-## Play it on the web
+A free 3D browser game based on published phage experiments. Written for ages 9 and up.
 
-`.github/workflows/pages.yml` tests the game and publishes it to `https://kroy3.github.io/primordial-app/` on every push to `main`. One-time setup:
+[![Play in your browser](https://img.shields.io/badge/Play_now-in_your_browser-1f8f74?style=for-the-badge)](https://kroy3.github.io/primordial-app/)
 
-1. GitHub Pages needs a **public** repository on a free GitHub plan: Settings > General > Danger Zone > Change visibility.
-2. Settings > Pages > Source > **GitHub Actions**.
-3. Actions > "Publish web game" > Run workflow (or push to `main`).
+[![Tests](https://github.com/kroy3/primordial-app/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/kroy3/primordial-app/actions/workflows/pages.yml)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
+[![Text and pictures: CC BY 4.0](https://img.shields.io/badge/text_and_pictures-CC_BY_4.0-blue)](LICENSE-CONTENT)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-1f8f74)](CONTRIBUTING.md)
 
-## Work on it
+<a href="https://kroy3.github.io/primordial-app/"><img src="docs/media/gameplay.webp" width="860" alt="Gameplay: the title screen, a labelled close-up of phages landing on a bacterium, a choice between two strategies, the result, and a family of cells spreading a new gene"></a>
 
-There is no build step. Run `python3 -m http.server -d Primordial/Web` and open <http://localhost:8000>.
+</div>
 
-| File in `Primordial/Web/` | What it does |
+## What you do
+
+Phages are viruses that infect bacteria, and they evolve fast enough to watch. In each of eight eras you:
+
+1. **Pick a strategy** for a phage. The right answer depends on the conditions, so you can't memorize it.
+2. **See the result**, with the published study behind it.
+3. **Use what you learned** to guide a family of cells from the first ocean to antibiotics today. You choose to grow, share genes, mutate or shelter. You never choose the mutations.
+
+## What makes it different
+
+- **It shows its sources and its mistakes.** The field guide lists the studies and what the game simplifies. Every illustration tells you what it gets wrong.
+- **The odds on the buttons are the real odds.** Automated players test the balance of every era.
+- **The research agent isn't an AI.** Dr. Phage-Bot is a short, readable list of rules that asks questions instead of giving answers.
+- **The music is code.** Each era has its own synth score, played live. There are no audio files.
+- **It's private and works offline.** No accounts, ads, tracking or outside requests.
+
+## Run it in 10 seconds
+
+There is nothing to install and no build step. You need Python 3, or any static file server.
+
+```bash
+git clone https://github.com/kroy3/primordial-app.git
+cd primordial-app
+python3 -m http.server 8000 -d Primordial/Web
+```
+
+Open <http://localhost:8000>. To run the tests, use `npm test` (Node 22, no packages needed).
+
+## Contribute
+
+You don't have to write code. These all help:
+
+| If you are | You could |
 |---|---|
-| `js/engine.js` | the rules: eras, odds, traits, events, scoring. No graphics, fully repeatable from a seed |
-| `js/agent.js` | Dr. Phage-Bot's rules (what to say and when) and the rank rules. Pure functions, no screen code |
-| `js/content.js` | all text: story, phage eras (`CASE`), classic experiments (`LAB`), figure labels (`FIGS`), Dr. Phage-Bot's lines, field guide, sources |
-| `js/world.js` | the 3D scenes |
-| `js/audio.js` | music and sound effects |
-| `js/ui.js` | screens, saving and game flow |
-| `assets/images/` | the figures and badges |
-| `sw.js`, `manifest.webmanifest` | offline play and home-screen install (web only). If you add a file, list it in `sw.js`. A listed file that doesn't exist breaks offline play; the tests check for this |
+| a **player** | [report what confused you](https://github.com/kroy3/primordial-app/issues/new?template=bug.yml), especially on Safari or a phone |
+| a **biologist** | [correct the science](https://github.com/kroy3/primordial-app/issues/new?template=science.yml). Most phage studies were checked by abstract only |
+| a **teacher** | [tell us what your class needs](https://github.com/kroy3/primordial-app/issues/new?template=idea.yml) |
+| a **writer** | make the text clearer in [`content.js`](Primordial/Web/js/content.js) |
+| an **artist** | replace a picture that has a known mistake |
+| a **developer** | pick a [good first issue](https://github.com/kroy3/primordial-app/contribute) |
 
-`node --test tests/engine.test.js tests/agent.test.js` checks the rules, the agent, the ranks, the phage eras and the figures. `node tests/bots.js soup` plays one era with automated players and prints win rates; use it after changing any number in `engine.js`.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to make a first change, with recipes for the common ones.
 
-## How the investigation fits together
+## How it works
+
+It's plain JavaScript with one bundled library, three.js. The rules don't touch the screen, so they can be tested without a browser.
+
+```mermaid
+flowchart LR
+  engine["engine.js: rules and odds"] --> ui["ui.js: screens and game flow"]
+  agent["agent.js: Dr. Phage-Bot and ranks"] --> ui
+  content["content.js: all the story text"] --> ui
+  ui --> world["world.js: 3D scenes"]
+  ui --> audio["audio.js: synth music"]
+  engine --> tests["tests: automated players"]
+  agent --> tests
+```
+
+<details>
+<summary><b>The eight eras, their dilemmas and rewards</b> (spoilers)</summary>
 
 | Simulation | Phage era: dilemma | Classic experiment (second visit) | Advantage if supported | Rank for solving this many eras |
 |---|---|---|---|---|
@@ -52,104 +91,10 @@ There is no build step. Run `python3 -m http.server -d Primordial/Web` and open 
 
 An era counts as solved when it is won and its discovery is logged. Ranks are never taken away. The daily challenge has no experiments, so it is the same for everyone.
 
-# iOS app package
+</details>
 
-Everything needed to put the game on the App Store, built without a Mac.
+The same files also ship as an iPhone and iPad app. See [docs/ios-release.md](docs/ios-release.md).
 
-```
-Primordial/                  the iPhone/iPad app
-  PrimordialApp.swift        app entry point (SwiftUI)
-  GameView.swift             full-screen game view, haptics, offline loading
-  Info.plist                 app settings (portrait iPhone, any orientation on iPad, no encryption)
-  PrivacyInfo.xcprivacy      privacy manifest: no tracking, no data collected
-  Assets.xcassets/           1024 px app icon, launch colour, accent colour
-  Web/                       the game itself (HTML, three.js, fonts), bundled for offline play
-project.yml                  Xcode project definition (XcodeGen)
-ExportOptions.plist          tells Xcode to upload the build to App Store Connect
-.github/workflows/testflight.yml   builds on a GitHub cloud Mac and uploads to TestFlight
-AppStore/metadata.md         every App Store Connect field, ready to paste
-AppStore/screenshots/        iPhone 6.9" (1320x2868) and iPad 13" (2064x2752) screenshots
-docs/privacy.html, docs/support.html   pages for the required Privacy and Support URLs
-CREDITS.md                   licenses for three.js and the fonts, book citation, picture credits
-```
+## Credits and license
 
-## What you need
-
-1. **Apple Developer Program** membership, $99/year: <https://developer.apple.com/programs/enroll/>. Enrolling as an individual takes about a day to approve.
-2. **A GitHub account.** Make the repository **public**: cloud Mac minutes are free for public repositories and limited on private ones, and free GitHub Pages also needs a public repository.
-3. No Mac is needed.
-
-## Step 1: Put this folder on GitHub
-
-1. Create a new public repository on github.com, for example `primordial-app`.
-2. Upload everything in this folder, including the hidden `.github` folder. (On github.com: "Add file" > "Upload files". If the hidden folder doesn't upload, create `.github/workflows/testflight.yml` with "Add file" > "Create new file" and paste its contents.)
-
-## Step 2: Host the Privacy and Support pages
-
-Follow "Play it on the web" above. The same workflow publishes these pages next to the game:
-
-- `https://YOUR-GITHUB-NAME.github.io/primordial-app/privacy.html`
-- `https://YOUR-GITHUB-NAME.github.io/primordial-app/support.html`
-
-## Step 3: Create the app record in App Store Connect
-
-1. <https://appstoreconnect.apple.com> > Apps > "+" > New App.
-2. Platform iOS, name **Primordial: Evolution Story**, language English (U.S.), SKU `PRIMORDIAL-001`.
-3. Bundle ID: if `com.kroy3.primordial` isn't in the list, register it first at developer.apple.com > Certificates, IDs & Profiles > Identifiers > "+" > App IDs > App, Explicit Bundle ID `com.kroy3.primordial`. (To use another ID, change `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml` to match.)
-
-## Step 4: Create an App Store Connect API key
-
-1. App Store Connect > Users and Access > Integrations > App Store Connect API > Team Keys > "+".
-2. Name it `GitHub build`, role **Admin** (needed so the cloud Mac can create your signing certificate).
-3. Download the `.p8` file. **You can only download it once.** Note the **Key ID** and the **Issuer ID** shown at the top of the page.
-4. Find your **Team ID**: developer.apple.com > Account > Membership details.
-
-## Step 5: Add four secrets to GitHub
-
-Repository > Settings > Secrets and variables > Actions > "New repository secret":
-
-| Name | Value |
-|---|---|
-| `APPLE_TEAM_ID` | your 10-character Team ID |
-| `ASC_KEY_ID` | the Key ID |
-| `ASC_ISSUER_ID` | the Issuer ID |
-| `ASC_KEY_P8` | open the `.p8` file in a text editor and paste all of it, including the BEGIN/END lines |
-
-## Step 6: Build and upload
-
-Repository > Actions > "Build & upload to TestFlight" > "Run workflow". It takes about 10 to 15 minutes. A green tick means the build reached App Store Connect. Apple then processes it for another 10 to 30 minutes and emails you.
-
-The first run is also the first time the Swift code is compiled, because it couldn't be compiled where it was written. If it fails, open the red step, copy the error and fix it (or paste it back to Claude).
-
-## Step 7: Test on your phone with TestFlight
-
-1. Install **TestFlight** from the App Store on your iPhone or iPad.
-2. App Store Connect > your app > TestFlight > Internal Testing > add yourself.
-3. Open the invite on your phone and install Primordial.
-
-Before submitting, check that:
-- it plays smoothly through all 8 eras, with sound
-- it works in airplane mode
-- the haptics fire when you win a gene and when cells die.
-
-## Step 8: Fill in the listing and submit
-
-1. Copy every field from `AppStore/metadata.md` into App Store Connect.
-2. Upload the screenshots from `AppStore/screenshots/`.
-3. Under "Build", choose the build from TestFlight.
-4. App Privacy: **Data Not Collected**. Age Rating: answer as in `metadata.md`.
-5. Click **Add for Review**, then **Submit**. Review usually takes 1 to 3 days.
-
-## If Apple rejects it under Guideline 4.2 (Minimum Functionality)
-
-This is the main risk for an app whose game runs in a web view. In the Resolution Center, reply that:
-- it's a complete game, not a website
-- every file is bundled and it works offline
-- it uses native haptics and full-screen presentation
-- it has no links outside the app.
-
-If they still refuse, the next steps are to add more native features (Game Center achievements for each era, native sound) or to port the scenes to SpriteKit or SceneKit.
-
-## Updating the game later
-
-Change the files in `Primordial/Web/` and run the workflow again. The build number goes up automatically. To release a new version to the store, raise `MARKETING_VERSION` in `project.yml`, for example to `1.0.1`.
+Code is under the [MIT license](LICENSE). Game text and pictures are under [CC BY 4.0](LICENSE-CONTENT). three.js and the fonts keep their own licenses. The science draws on Marco Fondi's *Bioinformatics of Genome Evolution* (2011) and the studies listed in the field guide. The pictures were made with an AI image generator, and much of the code was written with Claude. Details are in [CREDITS.md](CREDITS.md).
